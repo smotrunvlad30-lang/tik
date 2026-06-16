@@ -201,9 +201,41 @@ function update() {
                     }
                 }
             } else {
-                p.body.setVelocity(0, 0);
+                // Если нет цели (например, один игрок на арене), он блуждает, а не стоит на месте
+                if (this.time.now > p.ai.nextMoveTime) {
+                    p.body.setVelocity(Phaser.Math.Between(-p.speed, p.speed), Phaser.Math.Between(-p.speed, p.speed));
+                    p.ai.nextMoveTime = this.time.now + Phaser.Math.Between(1000, 3000);
+                }
             }
 
+            // --- ЛОГИКА АНТИ-УГОЛ (ЗАЩИТА ОТ ЗАСТРЕВАНИЯ) ---
+            const margin = 60; // Отступ от края экрана
+            const gameWidth = this.scale.width;
+            const gameHeight = this.scale.height;
+
+            // Если игрок подошел слишком близко к левому или правому краю - толкаем обратно
+            if (p.x < margin) {
+                p.body.setVelocityX(Math.abs(p.body.velocity.x) || p.speed); 
+            } else if (p.x > gameWidth - margin) {
+                p.body.setVelocityX(-Math.abs(p.body.velocity.x) || -p.speed); 
+            }
+
+            // Если игрок подошел слишком близко к верхнему или нижнему краю - толкаем обратно
+            if (p.y < margin) {
+                p.body.setVelocityY(Math.abs(p.body.velocity.y) || p.speed); 
+            } else if (p.y > gameHeight - margin) {
+                p.body.setVelocityY(-Math.abs(p.body.velocity.y) || -p.speed); 
+            }
+            
+            // Защита от кучи-малы (если толкается в толпе и скорость почти нулевая)
+            if (Math.abs(p.body.velocity.x) < 10 && Math.abs(p.body.velocity.y) < 10 && p.targetObj) {
+                if (this.time.now > p.ai.nextMoveTime) {
+                    p.body.setVelocity(Phaser.Math.Between(-70, 70), Phaser.Math.Between(-70, 70));
+                    p.ai.nextMoveTime = this.time.now + 500;
+                }
+            }
+
+            // Рендер UI игрока
             if (p.nameTag) {
                 p.nameTag.x = p.x; p.nameTag.y = p.y - 45 * p.scaleX;
                 drawHpBar(p.hpBar, p.x, p.y - 60 * p.scaleX, p.hp, p.maxHp, p.scaleX);
@@ -470,6 +502,9 @@ function createPlayerContainer(scene, nickname, color, avatarKey, x, y, pClass) 
     
     playerContainer.timedBuffs = { bonusHp: 0, bonusDmg: 0, bonusSpeed: 0, keepVamp: 0, regen: 0, resist: 0, magnet: 0, thorns: 0, poisonAura: 0, giant: 0 };
     
+    // Инициализация ИИ (таймер движения)
+    playerContainer.ai = { nextMoveTime: 0 };
+
     playerContainer.hasGoldenWeapon = false; playerContainer.hasEvolved1 = false; playerContainer.hasEvolved2 = false;
     playerContainer.isFrozen = false; playerContainer.isPoisoned = false;
     playerContainer.hasLightning = false; playerContainer.hasGoldRush = false;  
