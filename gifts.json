@@ -1,0 +1,5 @@
+[
+    {"id": "rose", "name": "Роза", "cost": 1, "img": "img/gifts/rose.png"},
+    {"id": "gg", "name": "GG", "cost": 5, "img": "img/gifts/gg.png"},
+    {"id": "coffee", "name": "Кофе", "cost": 10, "img": "img/gifts/coffee.png"}
+]

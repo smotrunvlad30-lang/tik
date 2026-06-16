@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>TikTok Avatar Arena RPG</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { margin: 0; background: #151515; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        .panel { position: absolute; background: rgba(0, 0, 0, 0.85); border-radius: 12px; padding: 12px; color: white; z-index: 10; box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); }
+        .panel::-webkit-scrollbar { width: 6px; }
+        .panel::-webkit-scrollbar-thumb { background: #ff0050; border-radius: 10px; }
+        .panel::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .drag-handle { border-bottom: 1px dashed rgba(255, 255, 255, 0.3); padding-bottom: 5px; margin-bottom: 8px; }
+        .panel h2 { font-size: 16px; margin: 0; text-align: center; text-shadow: 1px 1px 2px #000; }
+        .panel h3 { font-size: 14px; margin: 0; text-align: center; text-transform: uppercase; text-shadow: 1px 1px 2px #000; }
+        .panel p { font-size: 12px; margin: 0; text-align: center; color: #ddd; }
+        #top-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+        #top-list li { background: rgba(255, 255, 255, 0.1); margin-bottom: 5px; padding: 5px 8px; border-radius: 5px; display: flex; justify-content: space-between; font-weight: bold; border-left: 4px solid #ff4444; }
+        #top-list li.king { border-left: 4px solid #ffcc00; background: rgba(255, 204, 0, 0.2); }
+        #top-list li span.kills { color: #00ff00; }
+    </style>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const viewMode = urlParams.get('view');
+        const zoomLevel = urlParams.get('zoom') || 1; // УМНЫЙ МАСШТАБ
+
+        let customCss = `.panel { zoom: ${zoomLevel}; }`;
+
+        if (viewMode === 'arena') {
+            customCss += '.panel { display: none !important; }';
+        } else if (viewMode === 'shop') {
+            customCss += `
+                canvas { display: none !important; }
+                body { background: transparent !important; margin: 0; overflow: hidden; }
+                #ui-layer, #leaderboard { display: none !important; }
+                #economy-panel { 
+                    position: absolute !important; top: 0 !important; left: 0 !important; bottom: auto !important; right: auto !important;
+                    width: calc(100% / ${zoomLevel}) !important; height: calc(100% / ${zoomLevel}) !important; max-height: none !important; margin: 0 !important;
+                    border: 2px solid #ff0050 !important; box-sizing: border-box !important; border-radius: 12px !important;
+                }
+            `;
+        } else if (viewMode === 'top') {
+            customCss += `
+                canvas { display: none !important; }
+                body { background: transparent !important; margin: 0; overflow: hidden; }
+                #ui-layer, #economy-panel { display: none !important; }
+                #leaderboard { 
+                    position: absolute !important; top: 0 !important; left: 0 !important; bottom: auto !important; right: auto !important;
+                    width: calc(100% / ${zoomLevel}) !important; height: calc(100% / ${zoomLevel}) !important; max-height: none !important; margin: 0 !important;
+                    border: 2px solid #ffaa00 !important; box-sizing: border-box !important; border-radius: 12px !important;
+                }
+            `;
+        }
+        if (customCss) document.write('<style>' + customCss + '</style>');
+    </script>
+</head>
+<body>
+    <div id="ui-layer" class="panel" style="top: 15px; left: 15px; border: 2px solid #ffcc00; width: 180px;">
+        <div id="ui-handle" class="drag-handle"><h2 style="color: #ffcc00;">🔥 Арена</h2></div>
+        <p id="event-log">Пиши в чат = Вход!</p>
+    </div>
+    <div id="leaderboard" class="panel" style="top: 15px; right: 15px; border: 2px solid #ffaa00; width: 220px;">
+        <div id="lb-handle" class="drag-handle"><h3 style="color: #ffcc00;">🏆 Топ-5 Убийц</h3></div>
+        <ul id="top-list"><li>Ожидание героев...</li></ul>
+    </div>
+
+    <script src="magic.js"></script>
+    <script src="economy.js"></script>
+    <script src="boss.js"></script>
+    <script src="evolution.js"></script>
+    <script src="visuals.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
